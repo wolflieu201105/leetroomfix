@@ -1,0 +1,51 @@
+#leetrooms-lite-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 2147483647;
+  width: min(420px, 42vw);
+  min-width: 340px;
+  height: 100vh;
+  border: 0;
+  border-left: 1px solid #d8dee6;
+  background: #fff;
+  box-shadow: -8px 0 24px rgba(15, 23, 42, 0.16);
+}
+
+#leetrooms-lite-handle {
+  position: fixed;
+  top: 96px;
+  right: min(420px, 42vw);
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 88px;
+  border: 1px solid #d8dee6;
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+  background: #1967d2;
+  color: #fff;
+  font: 700 13px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  writing-mode: vertical-rl;
+  cursor: pointer;
+  box-shadow: -4px 0 16px rgba(15, 23, 42, 0.14);
+}
+
+body.leetrooms-lite-closed #leetrooms-lite-panel {
+  display: none;
+}
+
+body.leetrooms-lite-closed #leetrooms-lite-handle {
+  right: 0;
+}
+
+@media (max-width: 920px) {
+  #leetrooms-lite-panel {
+    width: min(390px, 92vw);
+  }
+
+  #leetrooms-lite-handle {
+    right: min(390px, 92vw);
+  }
+}

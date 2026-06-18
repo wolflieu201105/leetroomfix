@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LeetRooms Lite</title>
+    <link rel="stylesheet" href="/assets/app.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>LeetRooms Lite</h1>
+          <p id="connection">Connecting...</p>
+        </div>
+        <button id="leave" class="ghost" type="button" hidden>Leave</button>
+      </header>
+
+      <section id="lobby" class="panel">
+        <label>
+          Display name
+          <input id="name" maxlength="32" placeholder="Guest" />
+        </label>
+
+        <div class="actions">
+          <button id="create" type="button">Create room</button>
+        </div>
+
+        <label>
+          Room code
+          <input id="room" maxlength="16" placeholder="AB12CD34" />
+        </label>
+        <button id="join" class="secondary" type="button">Join room</button>
+      </section>
+
+      <section id="room-view" class="room" hidden>
+        <div class="room-header">
+          <div>
+            <span class="label">Room</span>
+            <strong id="room-code">-</strong>
+          </div>
+          <button id="copy-room" class="ghost" type="button">Copy</button>
+        </div>
+
+        <div class="players">
+          <span class="label">Players</span>
+          <div id="players"></div>
+        </div>
+
+        <ol id="messages" class="messages"></ol>
+
+        <form id="chat" class="chat">
+          <input id="message" autocomplete="off" maxlength="500" placeholder="Message the room" />
+          <button type="submit">Send</button>
+        </form>
+      </section>
+    </main>
+
+    <script src="/assets/app.js"></script>
+  </body>
+</html>

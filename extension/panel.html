@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LeetRooms Lite</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>LeetRooms Lite</h1>
+          <p id="connection">Connecting...</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="settings-open" class="ghost" type="button">Settings</button>
+          <button id="theme-toggle" class="ghost" type="button">Dark</button>
+          <button id="leave" class="ghost" type="button" hidden>Leave</button>
+        </div>
+      </header>
+
+      <section id="lobby" class="panel">
+        <label>
+          Display name
+          <input id="name" maxlength="32" placeholder="Guest" />
+        </label>
+
+        <div class="actions">
+          <button id="create" type="button">Create room</button>
+        </div>
+
+        <label>
+          Room code
+          <input id="room" maxlength="16" placeholder="AB12CD34" />
+        </label>
+        <button id="join" class="secondary" type="button">Join room</button>
+        <p id="lobby-error" class="lobby-error" role="status"></p>
+      </section>
+
+      <dialog id="settings-dialog" class="settings-dialog">
+        <form id="settings-form" method="dialog">
+          <div class="settings-header">
+            <div>
+              <h2>Room Settings</h2>
+              <p>Generate a room from free LeetCode questions.</p>
+            </div>
+            <button id="settings-close" class="ghost icon-button" type="button">X</button>
+          </div>
+
+          <div class="difficulty-grid">
+            <label>
+              Easy
+              <input id="easy-count" min="0" max="30" type="number" value="1" />
+            </label>
+            <label>
+              Medium
+              <input id="medium-count" min="0" max="30" type="number" value="1" />
+            </label>
+            <label>
+              Hard
+              <input id="hard-count" min="0" max="30" type="number" value="0" />
+            </label>
+          </div>
+
+          <div class="topic-header">
+            <span class="label">Topics</span>
+            <div>
+              <button id="topics-all" class="ghost small-button" type="button">All</button>
+              <button id="topics-none" class="ghost small-button" type="button">None</button>
+            </div>
+          </div>
+          <div id="topics-list" class="topics-list">Loading topics...</div>
+          <p id="settings-error" class="lobby-error" role="status"></p>
+          <button id="generate-room" type="submit">Generate room</button>
+        </form>
+      </dialog>
+
+      <section id="room-view" class="room" hidden>
+        <div class="room-header">
+          <div>
+            <span class="label">Room</span>
+            <strong id="room-code">-</strong>
+          </div>
+          <button id="copy-room" class="ghost" type="button">Copy</button>
+        </div>
+
+        <section class="question-window">
+          <div class="question-window-header">
+            <span class="label">Questions</span>
+            <span id="question-count"></span>
+          </div>
+          <ol id="questions" class="questions"></ol>
+        </section>
+
+        <section class="dashboard-window">
+          <div class="question-window-header">
+            <span class="label">Dashboard</span>
+          </div>
+          <div id="scoreboard" class="scoreboard"></div>
+        </section>
+
+        <div class="players">
+          <span class="label">Players</span>
+          <div id="players"></div>
+        </div>
+
+        <ol id="messages" class="messages"></ol>
+
+        <form id="chat" class="chat">
+          <input id="message" autocomplete="off" maxlength="500" placeholder="Message the room" />
+          <button type="submit">Send</button>
+        </form>
+      </section>
+    </main>
+
+    <script src="panel.js"></script>
+  </body>
+</html>
