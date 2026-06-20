@@ -3,23 +3,43 @@
   "name": "LeetRooms Lite",
   "version": "0.1.0",
   "description": "Adds lightweight multiplayer rooms to LeetCode problem pages.",
-  "permissions": ["storage"],
-  "host_permissions": ["https://leetcode.com/*", "http://localhost:3000/*", "https://*.onrender.com/*"],
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://leetcode.com/*",
+    "http://localhost:3000/*",
+    "https://*.onrender.com/*",
+    "https://github.com/*"
+  ],
   "action": {
     "default_popup": "popup.html",
     "default_title": "LeetRooms Lite"
   },
   "content_scripts": [
     {
-      "matches": ["https://leetcode.com/problems/*"],
-      "css": ["content.css"],
-      "js": ["content.js"]
+      "matches": [
+        "https://leetcode.com/problems/*"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "js": [
+        "content.js"
+      ]
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["panel.html", "panel.css", "panel.js", "leetcode-listener.js"],
-      "matches": ["https://leetcode.com/*"]
+      "resources": [
+        "panel.html",
+        "panel.css",
+        "panel.js",
+        "leetcode-listener.js"
+      ],
+      "matches": [
+        "https://leetcode.com/*"
+      ]
     }
   ]
 }

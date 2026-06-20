@@ -1,6 +1,7 @@
 const DEFAULT_BACKEND_URL = "http://localhost:3000";
 const SAVED_ROOM_KEY = "leetroomsLiteRoom";
 const CLIENT_IDENTITY_KEY = "leetroomsLiteIdentity";
+const FRIENDS_KEY = "leetroomsLiteFriends";
 
 const connection = document.querySelector("#connection");
 const lobby = document.querySelector("#lobby");
@@ -32,6 +33,18 @@ const players = document.querySelector("#players");
 const messages = document.querySelector("#messages");
 const chat = document.querySelector("#chat");
 const messageInput = document.querySelector("#message");
+const githubStatus = null; // removed
+const friendToast = document.querySelector("#friend-toast");
+const friendToastText = document.querySelector("#friend-toast-text");
+const friendAcceptBtn = document.querySelector("#friend-accept-btn");
+const friendDeclineBtn = document.querySelector("#friend-decline-btn");
+const friendsList = document.querySelector("#friends-list");
+const tabRoomsBtn = document.querySelector("#tab-rooms-btn");
+const tabFriendsBtn = document.querySelector("#tab-friends-btn");
+const tabRooms = document.querySelector("#tab-rooms");
+const tabFriends = document.querySelector("#tab-friends");
+const friendsBadge = document.querySelector("#friends-badge");
+const friendsOnlineCount = document.querySelector("#friends-online-count");
 
 let socket = null;
 let currentRoom = null;
@@ -41,6 +54,9 @@ let pendingAutoJoinRoomId = null;
 let topics = [];
 let selectedTopics = new Set();
 let topicsInitialized = false;
+let pendingFriendRequest = null;
+let lastOnlineIdentities = new Set();
+let presenceInterval = null;
 
 const congratsLines = [
   "finished {problem}, congrats",
@@ -60,8 +76,7 @@ const roastLines = [
   "did not survive {problem} ({status})"
 ];
 
-nameInput.value = localStorage.getItem("leetrooms-lite-name") || "";
-
+detectAndFillName();
 start();
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -165,6 +180,11 @@ chat.addEventListener("submit", (event) => {
   messageInput.focus();
 });
 
+friendAcceptBtn.addEventListener("click", handleFriendAccept);
+friendDeclineBtn.addEventListener("click", handleFriendDecline);
+tabRoomsBtn.addEventListener("click", () => switchTab("rooms"));
+tabFriendsBtn.addEventListener("click", () => switchTab("friends"));
+
 async function start() {
   clientIdentity = await getClientIdentity();
   const settings = await chrome.storage.sync.get({
@@ -173,6 +193,7 @@ async function start() {
   });
   setDarkMode(settings.darkMode);
   connect(settings.appUrl);
+  renderFriendsList();
 }
 
 function connect(baseUrl) {
@@ -187,10 +208,12 @@ function connect(baseUrl) {
     connection.textContent = "Connected";
     sendWithIdentity({ type: "get-settings-options" });
     autoJoinSavedRoom();
+    startPresencePolling();
   });
 
   socket.addEventListener("close", () => {
     connection.textContent = "Disconnected";
+    stopPresencePolling();
   });
 
   socket.addEventListener("error", () => {
@@ -218,6 +241,12 @@ function connect(baseUrl) {
       return;
     }
 
+    if (message.type === "friend-presence") {
+      lastOnlineIdentities = new Set(message.online || []);
+      renderFriendsList();
+      return;
+    }
+
     if (message.type === "chat" || message.type === "system" || message.type === "submission") {
       addMessage(message);
       return;
@@ -230,6 +259,27 @@ function connect(baseUrl) {
       roomView.hidden = true;
       leaveButton.hidden = true;
       messages.replaceChildren();
+      renderFriendsList();
+      return;
+    }
+
+    if (message.type === "friend-request") {
+      showFriendRequestToast(message.fromIdentity, message.fromName);
+      return;
+    }
+
+    if (message.type === "friend-accepted") {
+      saveFriend(message.fromIdentity, message.fromName).then(() => {
+        if (currentRoom) renderPlayers(currentRoom.players);
+        renderFriendsList();
+      });
+      if (currentRoom) {
+        addMessage({
+          type: "system",
+          text: `\u2713 ${message.fromName} accepted your friend request!`,
+          sentAt: new Date().toISOString()
+        });
+      }
       return;
     }
 
@@ -285,14 +335,7 @@ function setRoom(room) {
   renderQuestions(room.questions || []);
   renderScoreboard(room);
 
-  players.replaceChildren(
-    ...room.players.map((player) => {
-      const item = document.createElement("span");
-      item.className = "player";
-      item.textContent = player.name;
-      return item;
-    })
-  );
+  renderPlayers(room.players);
 
   messages.replaceChildren();
   for (const message of room.messages) {
@@ -506,6 +549,222 @@ function displayName() {
 
 function persistName() {
   localStorage.setItem("leetrooms-lite-name", displayName());
+}
+
+async function pollFriendPresence() {
+  const friends = await getFriends();
+  const identities = Object.keys(friends);
+  if (!identities.length) return;
+  sendWithIdentity({ type: "get-friend-presence", friends: identities });
+}
+
+function startPresencePolling() {
+  stopPresencePolling();
+  pollFriendPresence();
+  presenceInterval = setInterval(pollFriendPresence, 300_000);
+}
+
+function stopPresencePolling() {
+  if (presenceInterval) {
+    clearInterval(presenceInterval);
+    presenceInterval = null;
+  }
+  lastOnlineIdentities = new Set();
+}
+
+async function getFriends() {
+  const result = await chrome.storage.local.get(FRIENDS_KEY);
+  return result[FRIENDS_KEY] || {};
+}
+
+async function saveFriend(identity, name) {
+  if (!identity) return;
+  const friends = await getFriends();
+  friends[identity] = { name, addedAt: Date.now() };
+  await chrome.storage.local.set({ [FRIENDS_KEY]: friends });
+}
+
+async function renderPlayers(roomPlayers) {
+  const friends = await getFriends();
+  players.replaceChildren(
+    ...roomPlayers.map((player) => {
+      const pill = document.createElement("div");
+      pill.className = "player-pill";
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "player-name";
+      nameEl.textContent = player.name;
+      pill.append(nameEl);
+
+      const playerIdentity = player.identity || player.id;
+
+      if (friends[playerIdentity]) {
+        const star = document.createElement("span");
+        star.className = "friend-star";
+        star.title = "Friend";
+        star.textContent = "\u2605";
+        pill.append(star);
+      } else if (playerIdentity !== clientIdentity) {
+        const btn = document.createElement("button");
+        btn.className = "friend-add-btn";
+        btn.type = "button";
+        btn.textContent = "+ Friend";
+        btn.addEventListener("click", () => {
+          sendWithIdentity({ type: "friend-request", toIdentity: playerIdentity });
+          btn.textContent = "Sent!";
+          btn.disabled = true;
+        });
+        pill.append(btn);
+      }
+
+      return pill;
+    })
+  );
+}
+
+async function renderFriendsList() {
+  if (!friendsList) return;
+  const friends = await getFriends();
+  const entries = Object.entries(friends);
+
+  const onlineCount = entries.filter(([id]) => lastOnlineIdentities.has(id)).length;
+
+  // Update Friends tab badge and header count
+  if (friendsBadge) {
+    friendsBadge.hidden = onlineCount === 0;
+    friendsBadge.textContent = String(onlineCount);
+  }
+  if (friendsOnlineCount) {
+    friendsOnlineCount.textContent = onlineCount > 0 ? `${onlineCount} online` : "";
+  }
+
+  if (!entries.length) {
+    friendsList.innerHTML = '<span class="friends-empty">No friends yet. Add someone from a room!</span>';
+    return;
+  }
+
+  // Sort: online friends first
+  entries.sort(([idA], [idB]) => {
+    return (lastOnlineIdentities.has(idA) ? 0 : 1) - (lastOnlineIdentities.has(idB) ? 0 : 1);
+  });
+
+  friendsList.replaceChildren(
+    ...entries.map(([identity, { name }]) => {
+      const isOnline = lastOnlineIdentities.has(identity);
+      const item = document.createElement("div");
+      item.className = `friend-item${isOnline ? " online" : ""}`;
+
+      const dot = document.createElement("span");
+      dot.className = `presence-dot${isOnline ? " online" : " offline"}`;
+      dot.title = isOnline ? "Online on LeetCode" : "Offline";
+
+      const nameEl = document.createElement("span");
+      nameEl.textContent = name;
+
+      item.append(dot, nameEl);
+      return item;
+    })
+  );
+}
+
+function showFriendRequestToast(fromIdentity, fromName) {
+  pendingFriendRequest = { fromIdentity, fromName };
+  friendToastText.textContent = `${fromName} wants to be your friend`;
+  friendToast.hidden = false;
+}
+
+function hideFriendToast() {
+  friendToast.hidden = true;
+  pendingFriendRequest = null;
+}
+
+async function handleFriendAccept() {
+  if (!pendingFriendRequest) return;
+  const { fromIdentity, fromName } = pendingFriendRequest;
+  hideFriendToast();
+  await saveFriend(fromIdentity, fromName);
+  sendWithIdentity({ type: "friend-accept", toIdentity: fromIdentity });
+  renderFriendsList();
+  if (currentRoom) {
+    renderPlayers(currentRoom.players);
+    addMessage({
+      type: "system",
+      text: `You and ${fromName} are now friends!`,
+      sentAt: new Date().toISOString()
+    });
+  }
+}
+
+function handleFriendDecline() {
+  hideFriendToast();
+}
+
+function switchTab(tab) {
+  const isRooms = tab === "rooms";
+  tabRoomsBtn.classList.toggle("active", isRooms);
+  tabFriendsBtn.classList.toggle("active", !isRooms);
+  tabRoomsBtn.setAttribute("aria-selected", String(isRooms));
+  tabFriendsBtn.setAttribute("aria-selected", String(!isRooms));
+  tabRooms.hidden = !isRooms;
+  tabFriends.hidden = isRooms;
+  if (!isRooms) renderFriendsList();
+}
+
+async function detectLeetCodeUsername() {
+  try {
+    const response = await fetch("https://leetcode.com/graphql/", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "content-type": "application/json",
+        "referer": "https://leetcode.com/"
+      },
+      body: JSON.stringify({ query: "{ userStatus { username isSignedIn } }" })
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    const status = data?.data?.userStatus;
+    return (status?.isSignedIn && status?.username) ? status.username : null;
+  } catch {
+    return null;
+  }
+}
+
+async function detectGitHubUsername() {
+  try {
+    const response = await fetch("https://github.com", {
+      credentials: "include",
+      cache: "no-store"
+    });
+    if (!response.ok) return null;
+    const html = await response.text();
+    // Try both attribute orders GitHub may use
+    const match =
+      html.match(/<meta[^>]+name=["']user-login["'][^>]+content=["']([^"']+)["']/) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']user-login["']/);
+    return match?.[1] || null;
+  } catch {
+    return null;
+  }
+}
+
+async function detectAndFillName() {
+  const savedName = localStorage.getItem("leetrooms-lite-name");
+  if (savedName) {
+    nameInput.value = savedName;
+    return;
+  }
+
+  const lcUsername = await detectLeetCodeUsername();
+  if (lcUsername) {
+    nameInput.value = lcUsername;
+    return;
+  }
+
+  const ghUsername = await detectGitHubUsername();
+  if (ghUsername) {
+    nameInput.value = ghUsername;
+  }
 }
 
 function showLobbyError(message) {

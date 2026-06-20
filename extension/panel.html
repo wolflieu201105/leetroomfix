@@ -8,6 +8,16 @@
   </head>
   <body>
     <main class="shell">
+
+      <!-- Friend-request toast — always above tabs -->
+      <div id="friend-toast" class="friend-toast" hidden>
+        <p id="friend-toast-text" class="friend-toast-text"></p>
+        <div class="friend-toast-actions">
+          <button id="friend-accept-btn" type="button">Accept</button>
+          <button id="friend-decline-btn" class="ghost" type="button">Decline</button>
+        </div>
+      </div>
+
       <header class="topbar">
         <div>
           <h1>LeetRooms Lite</h1>
@@ -20,24 +30,91 @@
         </div>
       </header>
 
-      <section id="lobby" class="panel">
-        <label>
-          Display name
-          <input id="name" maxlength="32" placeholder="Guest" />
-        </label>
+      <!-- Tab navigation -->
+      <div class="tab-nav" role="tablist">
+        <button id="tab-rooms-btn" class="tab-btn active" role="tab" aria-selected="true" type="button">
+          Rooms
+        </button>
+        <button id="tab-friends-btn" class="tab-btn" role="tab" aria-selected="false" type="button">
+          Friends
+          <span id="friends-badge" class="friends-badge" hidden>0</span>
+        </button>
+      </div>
 
-        <div class="actions">
-          <button id="create" type="button">Create room</button>
+      <!-- ── Rooms tab ───────────────────────────────── -->
+      <div id="tab-rooms" class="tab-pane">
+
+        <section id="lobby" class="panel">
+          <label>
+            Display name
+            <input id="name" maxlength="32" placeholder="Guest" />
+          </label>
+
+          <div class="actions">
+            <button id="create" type="button">Create room</button>
+          </div>
+
+          <label>
+            Room code
+            <input id="room" maxlength="16" placeholder="AB12CD34" />
+          </label>
+          <button id="join" class="secondary" type="button">Join room</button>
+          <p id="lobby-error" class="lobby-error" role="status"></p>
+        </section>
+
+        <section id="room-view" class="room" hidden>
+          <div class="room-header">
+            <div>
+              <span class="label">Room</span>
+              <strong id="room-code">-</strong>
+            </div>
+            <button id="copy-room" class="ghost" type="button">Copy</button>
+          </div>
+
+          <section class="question-window">
+            <div class="question-window-header">
+              <span class="label">Questions</span>
+              <span id="question-count"></span>
+            </div>
+            <ol id="questions" class="questions"></ol>
+          </section>
+
+          <section class="dashboard-window">
+            <div class="question-window-header">
+              <span class="label">Dashboard</span>
+            </div>
+            <div id="scoreboard" class="scoreboard"></div>
+          </section>
+
+          <div class="players">
+            <span class="label">Players</span>
+            <div id="players"></div>
+          </div>
+
+          <ol id="messages" class="messages"></ol>
+
+          <form id="chat" class="chat">
+            <input id="message" autocomplete="off" maxlength="500" placeholder="Message the room" />
+            <button type="submit">Send</button>
+          </form>
+        </section>
+
+      </div><!-- /#tab-rooms -->
+
+      <!-- ── Friends tab ─────────────────────────────── -->
+      <div id="tab-friends" class="tab-pane" hidden>
+        <div class="friends-tab-content panel">
+          <div class="friends-tab-header">
+            <span class="label">Friends</span>
+            <span id="friends-online-count" class="friends-online-count"></span>
+          </div>
+          <div id="friends-list" class="friends-list">
+            <span class="friends-empty">No friends yet. Add someone from a room!</span>
+          </div>
         </div>
+      </div><!-- /#tab-friends -->
 
-        <label>
-          Room code
-          <input id="room" maxlength="16" placeholder="AB12CD34" />
-        </label>
-        <button id="join" class="secondary" type="button">Join room</button>
-        <p id="lobby-error" class="lobby-error" role="status"></p>
-      </section>
-
+      <!-- Settings dialog — portal, outside tab flow -->
       <dialog id="settings-dialog" class="settings-dialog">
         <form id="settings-form" method="dialog">
           <div class="settings-header">
@@ -76,42 +153,6 @@
         </form>
       </dialog>
 
-      <section id="room-view" class="room" hidden>
-        <div class="room-header">
-          <div>
-            <span class="label">Room</span>
-            <strong id="room-code">-</strong>
-          </div>
-          <button id="copy-room" class="ghost" type="button">Copy</button>
-        </div>
-
-        <section class="question-window">
-          <div class="question-window-header">
-            <span class="label">Questions</span>
-            <span id="question-count"></span>
-          </div>
-          <ol id="questions" class="questions"></ol>
-        </section>
-
-        <section class="dashboard-window">
-          <div class="question-window-header">
-            <span class="label">Dashboard</span>
-          </div>
-          <div id="scoreboard" class="scoreboard"></div>
-        </section>
-
-        <div class="players">
-          <span class="label">Players</span>
-          <div id="players"></div>
-        </div>
-
-        <ol id="messages" class="messages"></ol>
-
-        <form id="chat" class="chat">
-          <input id="message" autocomplete="off" maxlength="500" placeholder="Message the room" />
-          <button type="submit">Send</button>
-        </form>
-      </section>
     </main>
 
     <script src="panel.js"></script>

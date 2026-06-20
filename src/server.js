@@ -234,6 +234,57 @@ async function handleSocketMessage(client, socket, rawMessage) {
       return;
     }
 
+    if (message.type === "get-friend-presence") {
+      const requested = Array.isArray(message.friends)
+        ? message.friends.map(String).filter(Boolean).slice(0, 200)
+        : [];
+      const connectedIdentities = new Set(
+        [...clients.values()].map((c) => c.identity).filter(Boolean)
+      );
+      send(socket, {
+        type: "friend-presence",
+        online: requested.filter((id) => connectedIdentities.has(id))
+      });
+      return;
+    }
+
+    if (message.type === "friend-request") {
+      applyClientIdentity(client, message);
+      const toIdentity = normalizeIdentity(message.toIdentity);
+      if (!toIdentity) {
+        send(socket, { type: "error", message: "Invalid friend request target." });
+        return;
+      }
+      const targets = findAllClientsByIdentity(toIdentity).filter((t) => t.id !== client.id);
+      if (!targets.length) {
+        send(socket, { type: "error", message: "That player is not currently connected." });
+        return;
+      }
+      for (const target of targets) {
+        send(target.socket, {
+          type: "friend-request",
+          fromIdentity: client.identity,
+          fromName: client.name
+        });
+      }
+      return;
+    }
+
+    if (message.type === "friend-accept") {
+      applyClientIdentity(client, message);
+      const toIdentity = normalizeIdentity(message.toIdentity);
+      if (!toIdentity) return;
+      const targets = findAllClientsByIdentity(toIdentity).filter((t) => t.id !== client.id);
+      for (const target of targets) {
+        send(target.socket, {
+          type: "friend-accepted",
+          fromIdentity: client.identity,
+          fromName: client.name
+        });
+      }
+      return;
+    }
+
     send(socket, { type: "error", message: `Unknown message type: ${message.type}` });
 }
 
@@ -705,6 +756,19 @@ function getMemberId(client) {
   return client.identity || client.id;
 }
 
+function findClientByIdentity(identity) {
+  if (!identity) return null;
+  for (const client of clients.values()) {
+    if (client.identity === identity) return client;
+  }
+  return null;
+}
+
+function findAllClientsByIdentity(identity) {
+  if (!identity) return [];
+  return [...clients.values()].filter((c) => c.identity === identity);
+}
+
 function touchRoom(room) {
   room.lastActivityAt = new Date().toISOString();
 }
@@ -757,6 +821,7 @@ function serializeRoom(room) {
     players: [...room.members.values()].map((member) => {
       return {
         id: member.id,
+        identity: member.id,
         name: member.name || "Guest",
         joinedAt: member.joinedAt,
         finishedAt: member.finishedAt

@@ -508,3 +508,264 @@ body.dark .score-accepted {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
+
+/* GitHub username detection */
+.github-status {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 16px;
+}
+
+.github-status.detecting {
+  font-style: italic;
+  opacity: 0.7;
+}
+
+.github-status.detected {
+  color: #15803d;
+}
+
+body.dark .github-status.detected {
+  color: #86efac;
+}
+
+.github-status.not-detected {
+  color: var(--muted);
+}
+
+.github-status a {
+  color: var(--blue);
+  text-underline-offset: 2px;
+}
+
+.link-button {
+  all: unset;
+  cursor: pointer;
+  color: var(--blue);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  height: auto;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-weight: 400;
+}
+
+.link-button:hover {
+  background: none;
+  opacity: 0.75;
+}
+
+/* ── Friend toast ──────────────────────────────────── */
+.friend-toast:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  background: #fef3c7;
+}
+
+body.dark .friend-toast {
+  background: #4a3500;
+  border-color: #a97418;
+}
+
+.friend-toast-text {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.friend-toast-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.friend-toast-actions button {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* ── Player pills (replaces .player span) ──────────── */
+.player-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  background: var(--soft);
+  padding: 4px 8px 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.player-name {
+  line-height: 1;
+}
+
+.friend-star {
+  color: #eab308;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.friend-add-btn {
+  height: auto;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.friend-add-btn:hover {
+  background: var(--soft-hover);
+  color: var(--text);
+}
+
+.friend-add-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── Friends list in lobby ─────────────────────────── */
+.friends-section {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.friends-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.friend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.friends-empty {
+  font-size: 12px;
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ── Tab navigation ────────────────────────────────── */
+.tab-nav {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--line);
+}
+
+.tab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px 6px 0 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab-btn:hover {
+  background: var(--soft);
+  color: var(--text);
+}
+
+.tab-btn.active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+  background: transparent;
+}
+
+.tab-btn.active:hover {
+  background: transparent;
+}
+
+.friends-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: #22c55e;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 0 4px;
+}
+
+/* ── Friends tab content ───────────────────────────── */
+.friends-tab-content {
+  /* inherits .panel styles */
+}
+
+.friends-tab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.friends-online-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: #22c55e;
+}
+
+.friends-tab-content .friend-item {
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+/* ── Online presence dots ──────────────────────────── */
+.presence-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.presence-dot.online {
+  background: #22c55e;
+  box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25);
+}
+
+.presence-dot.offline {
+  background: var(--line);
+}
+
+.friend-item:not(.online) span:last-child {
+  opacity: 0.55;
+}
